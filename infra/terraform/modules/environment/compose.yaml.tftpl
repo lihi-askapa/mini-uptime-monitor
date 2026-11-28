@@ -1,0 +1,76 @@
+# Rendered by Terraform. Secret values are never embedded here.
+name: ${project_name}
+services:
+  web:
+    image: $${APP_IMAGE:?Set APP_IMAGE}
+    ports:
+      - "127.0.0.1:${port}:8080"
+    environment:
+      DATABASE_PATH: /app/data/checks.db
+      REQUEST_TIMEOUT: "5"
+      PUBLIC_DEMO: "${environment == "prod" ? "1" : "0"}"
+      SECRET_KEY_FILE: /run/secrets/session_key
+    volumes:
+      - monitor-data:/app/data
+    secrets:
+      - session_key
+    init: true
+    restart: "${environment == "prod" ? "unless-stopped" : "no"}"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 256m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+  scheduler:
+    image: $${APP_IMAGE:?Set APP_IMAGE}
+    profiles: [monitoring]
+    command: ["flask", "--app", "app:create_app()", "monitor", "--interval", "60"]
+    environment:
+      DATABASE_PATH: /app/data/checks.db
+      REQUEST_TIMEOUT: "5"
+    volumes:
+      - monitor-data:/app/data
+    depends_on:
+      web: {condition: service_healthy}
+    healthcheck: {disable: true}
+    init: true
+    restart: "${environment == "prod" ? "unless-stopped" : "no"}"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 256m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+%{ if environment == "prod" ~}
+  caddy:
+    image: caddy:2.11.9-alpine
+    environment:
+      DEMO_DOMAIN: pulse-13-60-191-46.sslip.io
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web: {condition: service_healthy}
+    restart: unless-stopped
+    init: true
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+%{ endif ~}
+secrets:
+  session_key:
+    file: /var/lib/pulse/${environment}/session-key
+volumes:
+  monitor-data:
+%{ if environment == "prod" ~}
+  caddy-data:
+  caddy-config:
+%{ endif ~}

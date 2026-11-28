@@ -149,6 +149,7 @@ Completion: Lihi can explain the tradeoffs. An actual migration is a separate de
 | Scheduler monitoring | Deployed and verified on EC2. | Fifteen tests passed; user stopped the worker, observed 503 after the 180-second limit, restarted it and confirmed recovery to 200 on 2026-11-28. No automatic alerts yet. |
 | Stable address | The current demo hostname embeds a public IP that may change. | A chosen address/domain strategy with its cost understood. |
 | Integration checks | Unit tests do not boot the entire Compose stack together. | A repeatable check of web, scheduler and shared storage. |
+| Environments and secrets | Separate dev/prod Terraform roots and state, shared runtime module and separate AWS session-key secrets are applied. | GitHub CI-only session secret configured; 20 local tests pass. End-to-end environment deployment verification follows image publication. AWS authentication stays on OIDC. See [guide](environments-and-secrets.md). |
 | Cost tracking | EC2, storage and networking consume account credits. | Review actual usage and know how to stop and clean up resources. |
 
 ## Plan maintenance

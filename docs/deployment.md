@@ -1,3 +1,10 @@
+> **Environment deployment update:** the workflow now requires an explicit
+> `environment` selection (`dev` by default, or `prod`). It uses environment-specific
+> roles and the version-1 `pulse-dev-deploy` / `pulse-prod-deploy` documents.
+> See [environments and secrets](environments-and-secrets.md) for the current path.
+> The original role/document and three-file Compose commands below describe the
+> earlier deployment path and legacy recovery, not the current workflow.
+
 # Controlled deployment to EC2
 
 ## Current evidence

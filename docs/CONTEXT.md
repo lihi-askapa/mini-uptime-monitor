@@ -369,3 +369,26 @@ application tests remain fifteen. The architecture document and both diagram
 formats are included in the documentation handoff commit, with README links.
 Next: use docs/architecture.md as the concise system walkthrough; deferred
 improvements remain separate from the completed v1 roadmap.
+
+
+## Environment and secret management extension (2026-11-28)
+
+See [environments-and-secrets.md](environments-and-secrets.md) for file roles,
+commands, trust boundaries and the new deployment path. The existing Terraform
+root remains production/shared; `environments/dev` has its own fixed S3 state
+key and uses the common environment module. Applied plans added six production
+and five development resources, with zero changes/deletions of existing
+resources. Both roots reject the wrong environment variable. No extra EC2 host
+was created; dev will run a separate Compose project and volume on the same host.
+
+GitHub Environments dev/prod allow deployment from main only. Runtime session
+keys were initialized separately in AWS Secrets Manager, outside Terraform; the
+CI-only PULSE_CI_SESSION_KEY repository secret was configured separately. No
+permanent AWS keys were added. Five new mounted-key tests passed locally; the
+application suite now has 20 tests. Cloud deployment and restart continuity
+verification follow the first successful image publication for this extension.
+
+The earlier random-on-start session-key description applies only to local or
+legacy deployments without SECRET_KEY_FILE. The new managed deployment fails
+closed if its mounted key is missing or invalid. The dev test copy plays a
+staging-like role but is not a separate staging environment, account or server.

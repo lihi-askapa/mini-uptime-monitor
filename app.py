@@ -16,6 +16,20 @@ import click
 from flask import Flask, abort, jsonify, redirect, render_template, request, session, url_for
 
 
+def load_session_key():
+    """A mounted key takes precedence; an explicit bad file must fail closed."""
+    key_file = os.environ.get("SECRET_KEY_FILE")
+    if key_file:
+        try:
+            key = Path(key_file).read_text().strip()
+        except OSError:
+            raise ValueError("Cannot read the configured session key file") from None
+        if len(key) < 32:
+            raise ValueError("The session key file must contain at least 32 characters")
+        return key
+    return os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+
+
 def create_app(test_config=None):
     app = Flask(__name__)
     app.logger.setLevel(logging.INFO)
@@ -28,7 +42,7 @@ def create_app(test_config=None):
         }))),
         REQUEST_TIMEOUT=float(os.environ.get("REQUEST_TIMEOUT", "5")),
         PUBLIC_DEMO=os.environ.get("PUBLIC_DEMO", "0") == "1",
-        SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
+        SECRET_KEY=load_session_key(),
         MAX_CONTENT_LENGTH=16384,
         MONITOR_MAX_AGE_SECONDS=180,
     )

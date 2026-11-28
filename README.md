@@ -18,6 +18,7 @@ hostname may change after a server stop/start.
 
 - [Project plan](docs/PLANNING.md): completed stages, upcoming work and completion criteria.
 - [Terraform state](docs/terraform-state.md): private versioned S3 storage, locking and recovery.
+- [Environments and secrets](docs/environments-and-secrets.md): separate dev/prod state, pre-release testing, AWS runtime keys and GitHub CI secret.
 - [Project context](docs/CONTEXT.md): architecture, environments, file responsibilities and where to resume.
 - [Learning notes](docs/learning-notes.md): the chronological record of exercises and troubleshooting.
 
@@ -164,7 +165,7 @@ and the difference between publishing, deploying and infrastructure updates.
 Version 1 covers the implemented and verified steps below. It remains a
 single-host learning demo; deferred improvements are tracked separately.
 
-- [x] Flask application, SQLite history, logs and 15 automated tests
+- [x] Flask application, SQLite history, logs and 20 automated tests
 - [x] Docker image, Compose services and persistent storage
 - [x] CI failure investigation and repair
 - [x] Scheduled checks and stale-scheduler detection/recovery

@@ -34,6 +34,12 @@ jobs:
       - name: Run application tests
         run: python -m unittest discover -s tests -v
 
+      - name: Verify GitHub secret injection and session continuity
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          SECRET_KEY: ${{ secrets.PULSE_CI_SESSION_KEY }}
+        run: python scripts/check_session_secret.py
+
       - name: Build Docker image
         run: docker build --platform linux/amd64 --tag mini-uptime-monitor:ci .
 

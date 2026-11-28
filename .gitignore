@@ -13,3 +13,8 @@ data/
 *.tfvars
 wheelhouse/*
 !wheelhouse/.gitkeep
+
+# Reviewed environment inputs contain no secrets.
+!infra/terraform/prod.tfvars
+!infra/terraform/environments/dev/dev.tfvars
+*.tfplan
