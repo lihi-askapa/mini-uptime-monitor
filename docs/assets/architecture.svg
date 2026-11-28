@@ -15,6 +15,7 @@
 <text x="50" y="135" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" fill="#d1e1ec" text-anchor="start">Website monitoring · controlled delivery · persistent data</text>
 <text x="1548" y="39" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#b8d5e4" text-anchor="end">VERIFIED IMPLEMENTATION</text>
 <text x="1548" y="67" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="end">28 NOV 2026</text>
+<text x="50" y="172" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#53677d">Production runtime shown · dev uses a separate volume, session key and Terraform state on the same host</text>
 <rect x="40" y="202" width="1520" height="238" rx="20" fill="#edf3fb" stroke="#d9e4f2"/>
 <text x="64" y="235" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#2b5c8a" text-anchor="start">01  BUILD &amp; DELIVER</text>
 <text x="1534" y="235" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#52647a" text-anchor="end">Solid: execution / data    ·    Dashed: artifact selection / pull</text>
@@ -28,7 +29,7 @@
 <rect x="365" y="276" width="4" height="106" rx="2" fill="#2d638e"/>
 <text x="384" y="287" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#2d638e" text-anchor="start">CONTINUOUS INTEGRATION</text>
 <text x="384" y="318" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#12253e" text-anchor="start">Test &amp; build</text>
-<text x="384" y="346" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#52647a" text-anchor="start">15 tests, then container tests</text>
+<text x="384" y="346" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#52647a" text-anchor="start">20 tests, then container tests</text>
 <text x="384" y="369" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#52647a" text-anchor="start">Build for linux/amd64</text>
 <rect x="664" y="258" width="272" height="142" rx="16" fill="#fff" stroke="#dce4ed"/>
 <rect x="665" y="276" width="4" height="106" rx="2" fill="#2d638e"/>
@@ -55,7 +56,7 @@
 <path d="M800 400 V468 H660 V500" fill="none" stroke="#7a8ca3" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)" stroke-dasharray="7 6"/>
 <text x="816" y="468" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#52647a" text-anchor="start">EC2 pulls the selected image</text>
 <rect x="350" y="500" width="1210" height="504" rx="22" fill="#edf6f2" stroke="#c9ded5"/>
-<text x="378" y="540" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#27664f" text-anchor="start">02  RUN  /  AWS EC2</text>
+<text x="378" y="540" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#27664f" text-anchor="start">02  PRODUCTION  /  AWS EC2</text>
 <text x="378" y="569" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#3e6757" text-anchor="start">One Linux host · Docker Compose network · eu-north-1</text>
 <rect x="1250" y="518" width="286" height="34" rx="10" fill="#ffffff" stroke="#c9ded5"/>
 <text x="1393" y="541" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#27664f" text-anchor="middle">SSM agent · host service</text>

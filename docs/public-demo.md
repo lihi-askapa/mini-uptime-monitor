@@ -1,3 +1,10 @@
+> **Current managed deployment:** use the environment-aware GitHub workflow
+> described in [deployment.md](deployment.md). Production now uses
+> `compose.environment.yaml` and a file-mounted session key from Secrets Manager.
+> The manual three-file Compose procedure below is historical/legacy guidance;
+> using it on the managed public stack requires an explicit recovery review.
+> See [environments and secrets](environments-and-secrets.md).
+
 # גרסת הדגמה ציבורית ב־AWS
 
 ## מצב הפריסה — 26 בנובמבר 2026

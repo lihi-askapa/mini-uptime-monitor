@@ -104,7 +104,7 @@ Next actions:
 4. Decide which resources Terraform will own first. A proposed small first resource is the ECR repository needed for CD.
 5. Completed: dedicated encrypted, versioned S3 backend and native S3 locking, with local recovery snapshots. Migration retained 24 resource records/outputs, a plan reported no changes and a concurrent plan was blocked. Never commit state or credentials.
 6. For the existing server and security group, write a deliberate import/adoption plan. Review the resulting plan before applying; resolve replacement or deletion proposals before proceeding.
-7. Introduce modules and environment inputs when they clarify a real separation in the project.
+7. Completed: shared environment module with validated prod/dev inputs, separate root directories and fixed S3 state keys. Existing production/shared resource addresses were retained.
 
 Completion: configuration validates, a reviewed plan matches the intended scope, the selected resource is managed successfully, and a follow-up plan shows no unintended changes. Existing resources must not be duplicated accidentally.
 
@@ -149,9 +149,28 @@ Completion: Lihi can explain the tradeoffs. An actual migration is a separate de
 | Scheduler monitoring | Deployed and verified on EC2. | Fifteen tests passed; user stopped the worker, observed 503 after the 180-second limit, restarted it and confirmed recovery to 200 on 2026-11-28. No automatic alerts yet. |
 | Stable address | The current demo hostname embeds a public IP that may change. | A chosen address/domain strategy with its cost understood. |
 | Integration checks | Unit tests do not boot the entire Compose stack together. | A repeatable check of web, scheduler and shared storage. |
-| Environments and secrets | Separate dev/prod Terraform roots and state, shared runtime module and separate AWS session-key secrets are applied. | GitHub CI-only session secret configured; 20 local tests pass. End-to-end environment deployment verification follows image publication. AWS authentication stays on OIDC. See [guide](environments-and-secrets.md). |
+| Environments and secrets | Separate dev/prod Terraform roots and state, shared runtime module and separate AWS session-key secrets are applied. | Verified: 20 tests locally and in the CI image; CI secret injection; dev and prod deployments of the same image; dev restart preserves a signed session; distinct volumes and runtime keys; no-change plans in both roots. AWS authentication stays on OIDC. See [guide](environments-and-secrets.md). |
 | Cost tracking | EC2, storage and networking consume account credits. | Review actual usage and know how to stop and clean up resources. |
 
 ## Plan maintenance
 
 Update this plan when a stage changes status or scope. Mark a stage complete only after its completion evidence exists. Update the context document when configuration or the continuation point changes. Neither document should contain passwords, access tokens or private-key contents.
+
+
+## Environment and secrets extension — verified 2026-11-28
+
+- Added `dev` as a single-host pre-release test copy and retained the public `prod`
+  environment. It serves a staging-like purpose; there is no third staging stack.
+- Terraform owns 30 production/shared resources and five dev resources in separate
+  S3 states. Six prod additions and five dev additions changed no existing IDs.
+- Both environments use the same module for configuration, secret metadata,
+  environment-scoped GitHub deployment role and bounded SSM deployment document.
+- Runtime session keys live in AWS Secrets Manager, outside Terraform values/state.
+  GitHub stores a separate CI-only secret. Bootstrap reruns retained existing keys.
+- Published image `2dfca13a6852d014ed65c8c1bb3308b6f510da06` passed all 20 tests and
+  the CI-secret integration check, then deployed successfully to dev and prod.
+- A real dev web-container restart preserved a signed probe session; the production
+  web container was not restarted by that exercise. Separate named data volumes,
+  different mounted keys and healthy endpoints were confirmed on the live host.
+- Follow-up work: separate host/account isolation, automated promotion policy,
+  deliberate secret rotation, image scanning and base-image digest pinning.

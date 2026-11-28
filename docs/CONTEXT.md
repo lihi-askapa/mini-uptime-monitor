@@ -385,8 +385,28 @@ GitHub Environments dev/prod allow deployment from main only. Runtime session
 keys were initialized separately in AWS Secrets Manager, outside Terraform; the
 CI-only PULSE_CI_SESSION_KEY repository secret was configured separately. No
 permanent AWS keys were added. Five new mounted-key tests passed locally; the
-application suite now has 20 tests. Cloud deployment and restart continuity
-verification follow the first successful image publication for this extension.
+application suite now has 20 tests. The CI-secret integration step and the 20
+image tests passed in run 46191363079. Dev deployment 46191444180 and production
+deployment 46191547521 both successfully deployed image
+2dfca13a6852d014ed65c8c1bb3308b6f510da06 using environment-specific OIDC roles.
+
+SSM verification 225289bd-00d7-4b47-8fb4-eba9f8eafe5c signed a probe session in dev,
+restarted its actual web container and validated the same session afterward.
+Production web's start timestamp was unchanged by that exercise. Final SSM
+verification eb0ddc3b-fe71-4b80-b05c-55270dbd19dd confirmed both environments use
+the same image, distinct volumes and distinct file-mounted keys. Prod retained
+its existing volume with 9,530 checks at verification; dev held nine test-copy
+checks. Both health endpoints passed in each environment; public HTTPS passed.
+No secret values were printed. Both Terraform roots reported no changes after
+apply, and all original 24 resource IDs remained; prod/shared now has 30 resource
+records, dev five. Bootstrap rerun retained all three secrets.
+
+Dev was left running with no automatic restart policy. Stop its containers when
+not needed, preserving the volume, using the guide. The current deployment
+workflow defaults to dev and requires explicit prod selection. Both SSM documents
+are pinned to version 1; future document changes require deliberate workflow
+version review. GitHub environment settings/branch policies and the CI secret
+were configured via API/CLI and are not Terraform-managed.
 
 The earlier random-on-start session-key description applies only to local or
 legacy deployments without SECRET_KEY_FILE. The new managed deployment fails

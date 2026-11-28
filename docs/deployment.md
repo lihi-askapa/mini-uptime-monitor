@@ -1,84 +1,79 @@
-> **Environment deployment update:** the workflow now requires an explicit
-> `environment` selection (`dev` by default, or `prod`). It uses environment-specific
-> roles and the version-1 `pulse-dev-deploy` / `pulse-prod-deploy` documents.
-> See [environments and secrets](environments-and-secrets.md) for the current path.
-> The original role/document and three-file Compose commands below describe the
-> earlier deployment path and legacy recovery, not the current workflow.
-
 # Controlled deployment to EC2
 
-## Current evidence
+The manually triggered **Deploy Pulse to EC2** workflow publishes nothing itself:
+it deploys a previously tested ECR image. See [environments and secrets](environments-and-secrets.md)
+for the Terraform roots, runtime boundaries and secret handling.
 
-On 2026-11-28, SSM document `mini-uptime-monitor-deploy` version 1 successfully
-processed the already running image `b13144f3ef327628849a377f409dfef02ce77a5d`.
-It verified web and scheduler image IDs, public health endpoints and a scheduled
-round completed after the deployment request. This did not exercise a version
-change or rollback in that initial run. Subsequent GitHub run
-[46098753552](https://github.com/lihi-askapa/mini-uptime-monitor/actions/runs/46098753552)
-successfully deployed cda4c6634b67d22827a4e10a7df68ba18c2a2aa2, and run
-[46098856078](https://github.com/lihi-askapa/mini-uptime-monitor/actions/runs/46098856078)
-successfully returned to b13144f3ef327628849a377f409dfef02ce77a5d. Both runs
-passed deployment verification. These tags share application/schema code;
-this is an image-version rollback exercise, not a database migration rollback.
+## Select and deploy an image
 
-## What each change needs
+1. Wait for successful **Test, build and publish image** CI on `main`. It runs
+   20 application tests, verifies the separate CI session secret, builds amd64,
+   runs the 20 tests in the image and publishes the commit-SHA tag to ECR.
+2. Open **Actions → Deploy Pulse to EC2 → Run workflow** on branch `main`.
+3. Choose `dev` first (the default) and enter the full 40-character commit SHA.
+   Use a version supporting `SECRET_KEY_FILE`, such as the verified
+   `2dfca13a6852d014ed65c8c1bb3308b6f510da06`.
+4. Wait for green and inspect the summary/SSM output. Use the SSH tunnel described
+   in the guide to view dev, which has only loopback ingress.
+5. Choose `prod` explicitly and deploy the **same image SHA** after checking dev.
+6. Verify public page behavior as well as health. CI success and health endpoints
+   do not establish every UI or external target feature works.
 
-- Application changes: commit, push, successful publishing CI, then manually deploy
-  that commit's image when ready to update the public application.
-- Documentation-only changes: commit and push; no application deployment required.
-- Terraform changes: review `plan`, then `apply` for the intended infrastructure.
-- Host Compose/Caddy configuration changes: explicitly synchronize and validate
-  the host files. Pulling an application image does not update those files.
+```bash
+gh workflow run deploy.yml --repo lihi-askapa/mini-uptime-monitor --ref main -f environment=dev -f image_tag=2dfca13a6852d014ed65c8c1bb3308b6f510da06
+```
 
-The publishing workflow still runs on pushes, including documentation changes.
-Publishing an image does not deploy it. No push automatically updates EC2.
+Use `environment=prod` only when deliberately updating the public copy. The
+workflow validates a successful main-branch publishing CI run for the SHA, but
+it does not automatically require a previous dev deployment or reviewer approval.
 
-## Run the GitHub deployment
+## What executes
 
-After this workflow is committed and pushed to the default branch:
+GitHub Environment branch policies allow `main`. OIDC obtains the corresponding
+`pulse-dev-github-deployer` or `pulse-prod-github-deployer` role. Each role can
+invoke its one environment-specific SSM document on the fixed project instance
+and read command results. The documents are **pinned to version 1** in the workflow:
+`pulse-dev-deploy` and `pulse-prod-deploy`. Changing a document requires reviewing
+and updating its pinned workflow version, not silently deploying a mutable default.
 
-1. Wait for the selected commit's **Test, build and publish image** run to succeed
-   on `main`. The image must already be in the private ECR repository.
-2. Open GitHub Actions and select **Deploy Pulse to EC2**.
-3. Choose **Run workflow**, keep branch `main`, and enter the full 40-character
-   commit SHA in `image_tag`. For the first orchestration check, use the verified
-   image `b13144f3ef327628849a377f409dfef02ce77a5d`.
-4. The workflow verifies successful publishing CI, authenticates using the separate
-   deployment OIDC role and requests SSM document **version 1** on the fixed EC2 host.
-5. Inspect the run logs and summary for the SSM command ID and terminal result.
-   Green requires SSM Success and exit code zero, after the script's checks pass.
-6. Open the public dashboard and inspect its results. Application health does not
-   establish that every UI interaction or monitored target is working.
+The document embeds the reviewed module script and generated Compose configuration.
+The script retrieves the environment session key using the EC2 instance role,
+checks image support before replacing services, installs a restricted key file,
+updates that environment's Compose project and verifies exact image IDs and a
+new scheduled round. Production also checks public HTTPS. Values are never passed
+as SSM parameters, image layers or Docker environment variables.
 
-The workflow does not build an image. It serializes deployment runs; the host also
-has a deployment lock. It handles initially missing SSM invocation results and
-polls for up to 20 minutes. The SSM step itself has a 15-minute execution limit.
-Application tests remain fifteen; local workflow validation included six mocked
-polling scenarios, not additional application test methods.
+GitHub serializes deployment runs and the host serializes both environments with
+backup operations through a shared lock. GitHub polls command results for up to
+20 minutes; the SSM script limit is 15 minutes. Cancelling GitHub does not prove
+that an already accepted SSM command stopped. Inspect SSM before retrying.
 
-## Boundaries and recovery
+## Recovery and operational boundaries
 
-- The GitHub role may send only the custom deployment document to the project
-  instance. It cannot use arbitrary `AWS-RunShellScript` or edit the document.
-- The document runs as root. It accepts only a validated commit SHA, uses a fixed
-  registry and host directory, and consumes the existing three Compose files.
-- The script updates web and scheduler with `--no-build --pull never`, preserves
-  volumes, and checks actual image IDs. This is not a zero-downtime deployment.
-- `/health` checks database readability. `/health/monitoring` checks scheduled-round
-  freshness; the script additionally requires a round newer than deployment start.
-- Root-only `/var/lib/mini-uptime-monitor/previous-image` records the image before
-  a version change. `current-image` records the last verified deployment. These
-  are recovery references, not backups or an automatic rollback mechanism.
-- A failed update can leave the requested image running. Inspect the recorded
-  SSM command and service logs before another attempt. There is no automatic rollback.
-- Cancelling GitHub does not necessarily stop a command already accepted by SSM.
-  Use the recorded command ID to inspect it before requesting another deployment.
-- Version 1 is pinned deliberately. Future script changes require Terraform apply
-  to publish a new document version and an explicit workflow version update after review.
-- Image-version rollback was rehearsed between compatible versions. Future incompatible database changes require
-  a separate recovery plan; switching an image alone cannot undo data changes.
+- Previous/current image references live under `/var/lib/pulse/<environment>`.
+- There is no automatic rollback. Choose and verify a compatible earlier image
+  through the same environment workflow. Schema-migration recovery is untested.
+- Preflight rejects old images that ignore `SECRET_KEY_FILE`. The original
+  `mini-uptime-monitor-deploy` document, its original role, old three-file Compose
+  configuration and earlier recovery records remain available for a deliberate
+  legacy recovery procedure. They are not used by the current workflow.
+- The current server configuration is `compose.environment.yaml`; production
+  retains its project name, public hostname and existing named data/Caddy volumes.
+- Dev has its own volume and loopback port, but shares the host and instance role.
+  A host failure or resource exhaustion can affect both environments.
+- Runtime key rotation is deliberate, not automated; rotating the Flask key
+  invalidates existing session cookies and visitors need to reload.
 
-## References
+## Verified evidence
 
-- [GitHub manual workflow triggers](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)
-- [SSM invocation results and eventual consistency](https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_GetCommandInvocation.html)
+Image `2dfca13a6852d014ed65c8c1bb3308b6f510da06` passed publishing CI
+[46191363079](https://github.com/lihi-askapa/mini-uptime-monitor/actions/runs/46191363079),
+then deployed successfully to dev in
+[46191444180](https://github.com/lihi-askapa/mini-uptime-monitor/actions/runs/46191444180)
+and prod in
+[46191547521](https://github.com/lihi-askapa/mini-uptime-monitor/actions/runs/46191547521).
+Mounted keys, distinct volumes and health were verified on the host. An actual
+dev web-container restart retained a signed session without restarting prod web.
+
+Earlier compatible-image upgrade/rollback exercises succeeded in runs 46098753552
+and 46098856078 using the legacy workflow. They did not test a schema rollback.

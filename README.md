@@ -19,6 +19,7 @@ hostname may change after a server stop/start.
 - [Project plan](docs/PLANNING.md): completed stages, upcoming work and completion criteria.
 - [Terraform state](docs/terraform-state.md): private versioned S3 storage, locking and recovery.
 - [Environments and secrets](docs/environments-and-secrets.md): separate dev/prod state, pre-release testing, AWS runtime keys and GitHub CI secret.
+- [Docker practices and IaC](docs/docker-best-practices.md): concepts, implemented practices, limitations and interview evidence.
 - [Project context](docs/CONTEXT.md): architecture, environments, file responsibilities and where to resume.
 - [Learning notes](docs/learning-notes.md): the chronological record of exercises and troubleshooting.
 
@@ -84,10 +85,10 @@ OIDC and a restricted IAM role. Tags identify the full commit SHA. Pull requests
 and other branches run checks without publishing. Publishing does not deploy EC2.
 See [the CI lab in Hebrew](docs/ci-lab.md).
 
-The user verified publication and manually deployed image
-`b13144f3ef327628849a377f409dfef02ce77a5d` on EC2. Its fifteen tests passed on the
+An earlier manual verification deployed image
+`b13144f3ef327628849a377f409dfef02ce77a5d` on EC2. At that stage its fifteen tests passed on the
 server; public health returned 200 and scheduler logs showed completed rounds.
-`compose.ecr.yaml` overrides web and scheduler images through required `APP_IMAGE`.
+For local/legacy deployment, `compose.ecr.yaml` overrides web and scheduler images through required `APP_IMAGE`.
 Use it after the base and public Compose files, with `--no-build`. The server's
 instance role permits pulling only from the project repository. See
 [the public deployment guide](docs/public-demo.md) for the command sequence.
@@ -141,14 +142,15 @@ The default configuration is a localhost learning application without authentica
 Direct `python app.py` uses Flask's development server; Docker uses Gunicorn with
 local-only port publishing and resource limits. Do not expose the development server publicly.
 
-The public demo configuration is defined in `compose.public.yaml` and
-`Caddyfile`, with HTTPS, session form tokens and a shared 30-second per-target manual
-check cooldown. Fifteen tests passed inside the current EC2 image. The user verified the public
+The current managed public configuration is rendered from the shared Terraform
+environment module into `compose.environment.yaml`, using `Caddyfile` for HTTPS.
+It retains session form tokens and a shared 30-second per-target manual check
+cooldown. The earlier `compose.public.yaml` remains for local/legacy use. Twenty application tests pass in CI and its image; managed session keys are verified on EC2. The user verified the public
 HTTPS page, a successful manual check and rejection of a repeated check.
 See [the public demo guide in Hebrew](docs/public-demo.md). This is a small demo,
 without DDoS protection, automatic history retention or general-purpose URL input.
 
-## Deployment automation preparation
+## Controlled deployment
 
 SSM connectivity was verified on 2026-11-28. Terraform attaches the managed
 SSM core policy to the EC2 role; a diagnostic command sent from the personal
@@ -156,6 +158,13 @@ AWS CLI returned Success and root. The separate GitHub deployment role and bound
 a manual invocation verified the current image and a fresh scheduler round.
 The manual GitHub workflow successfully deployed another image and returned to
 the previous compatible version. A push publishes an image but does not deploy it.
+
+The current workflow selects `dev` or `prod`, with separate environment OIDC roles
+and bounded SSM documents. Dev is a loopback-only test copy on the same host,
+with separate data; it serves a staging-like role. The same tested image was
+deployed to dev and then prod. Session keys are read from AWS Secrets Manager
+and mounted as files; CI uses its own GitHub Secret for a session-continuity check.
+See [environments and secrets](docs/environments-and-secrets.md).
 
 See [deployment instructions](docs/deployment.md) for the manual Actions trigger
 and the difference between publishing, deploying and infrastructure updates.
@@ -175,13 +184,15 @@ single-host learning demo; deferred improvements are tracked separately.
 - [x] Automated deployment with a manual trigger and compatible-image rollback
 - [x] Daily SQLite backups to S3; first service execution and isolated restore verified
 - [x] Encrypted, versioned Terraform remote state with locking verified
+- [x] Separate dev/prod Terraform states, shared environment module and isolated test-copy volume
+- [x] AWS runtime session secrets and a separate GitHub CI secret, with restart continuity verified
 - [x] Architecture diagram and focused operational documentation
 
 Future iterations:
 
 - [ ] Automatic alert delivery and database history retention
 - [ ] Stable public addressing and continued cost review
-- [ ] Terraform adoption of existing EC2/network resources and reusable modules
+- [ ] Terraform adoption of existing EC2/network resources and stronger environment isolation
 - [ ] ECS evaluation and a deliberate shared-data design
 - [ ] Database schema-migration recovery exercises
 

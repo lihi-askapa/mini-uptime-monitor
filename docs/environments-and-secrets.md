@@ -157,6 +157,27 @@ The application suite now has 20 tests, including five new file-key checks:
 - Empty key is rejected.
 - Short key is rejected without including it in the error message.
 
-Live environment, secret injection and state-isolation evidence is recorded after
-verification in the project context. Passing unit tests alone is not proof of
-cloud secret retrieval or a successful deployment.
+Verified on 2026-11-28:
+
+- [CI 46191363079](https://github.com/lihi-askapa/mini-uptime-monitor/actions/runs/46191363079): 20 tests, CI secret injection, image build and 20 container tests passed.
+- [Dev deployment 46191444180](https://github.com/lihi-askapa/mini-uptime-monitor/actions/runs/46191444180) and [prod deployment 46191547521](https://github.com/lihi-askapa/mini-uptime-monitor/actions/runs/46191547521): same image `2dfca13a6852d014ed65c8c1bb3308b6f510da06`.
+- A signed probe session survived an actual dev web-container restart. Production
+  web was not restarted by that exercise.
+- Host checks confirmed separate volumes, different mounted keys, both health
+  endpoints for both environments and public production HTTPS. Production's
+  existing history remained (9,530 rows at verification; dev had nine).
+- Both Terraform plans reported no changes. All 24 pre-existing resource IDs
+  were retained; prod/shared now has 30 resources and dev has five.
+- Bootstrap was rerun and retained existing AWS and GitHub secrets.
+
+These results do not establish high availability, automatic secret rotation or
+mandatory dev-to-prod promotion enforcement. See the context for SSM command IDs.
+
+Deployment example (replace the tag with a successfully published compatible SHA):
+
+```bash
+gh workflow run deploy.yml --repo lihi-askapa/mini-uptime-monitor --ref main -f environment=dev -f image_tag=2dfca13a6852d014ed65c8c1bb3308b6f510da06
+```
+
+After checking dev, use the same command with `environment=prod` and the same
+image tag. This is a manually controlled promotion of the artifact.

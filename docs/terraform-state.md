@@ -86,3 +86,16 @@ the protected bucket and restoring verified state before normal Terraform use.
 The local pre-migration snapshots provide an additional recovery reference.
 
 [HashiCorp S3 backend and locking documentation](https://developer.hashicorp.com/terraform/language/backend/s3)
+
+
+## Environment extension
+
+The original migration retained 24 resources. The production/shared root now
+tracks 30 resources at the **same** `pulse/terraform.tfstate` key. A separate
+`infra/terraform/environments/dev` root tracks five resources at
+`pulse/environments/dev/terraform.tfstate`, in the same versioned encrypted bucket.
+Each state has its own S3 lockfile. Both roots reported no changes after creation;
+all 24 original resource IDs were retained. See [environments and secrets](environments-and-secrets.md)
+for the commands and shared-host limitations. Secret containers/ARNs are managed
+by Terraform; runtime secret values are initialized outside it and never read by
+Terraform secret-version resources or data sources.
