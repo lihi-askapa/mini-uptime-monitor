@@ -93,7 +93,7 @@ SHA256: `776adcc3318491f7c9e3b92ac2f4b991d4909fc9ab802f3a8dc534833d7f4d49`.
 
 - EC2 host: `/home/ec2-user/pulse-backups/checks-20261128T023904Z.db`.
 - Application volume also retains `/app/data/backups/checks-20261128T023904Z.db`.
-- Mac: `/Users/lihias/Documents/Codex/pulse-backups/checks-20261128T023904Z.db`.
+- Mac: `~/pulse-backups/checks-20261128T023904Z.db`.
 - Isolated Mac restore: the adjacent `checks-20261128T023904Z-restore-check.db`.
 - Private verification report: the adjacent `checks-20261128T023904Z.verification.json`.
 
@@ -112,8 +112,8 @@ Example isolated restoration on the Mac, from the repository root:
 
 ```bash
 python3 scripts/sqlite_snapshot.py \
-  /Users/lihias/Documents/Codex/pulse-backups/checks-20261128T023904Z.db \
-  /Users/lihias/Documents/Codex/pulse-backups/another-isolated-restore.db
+  ~/pulse-backups/checks-20261128T023904Z.db \
+  ~/pulse-backups/another-isolated-restore.db
 ```
 
 For a live snapshot, run the helper inside the web container against

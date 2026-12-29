@@ -47,7 +47,7 @@ The SQLite backups use a different bucket and timer.
    completed normally and released the lock.
 
 Recovery copies and the verification report are owner-only files outside Git in
-`/Users/lihias/Documents/Codex/pulse-private/terraform-state/`. The original snapshot
+a private local directory. The original snapshot
 contains 18 resources; the snapshot immediately before migration contains 24,
 including the six new state-storage resources. Neither state nor plan files should
 be committed. `.terraform/` contains local backend/provider metadata, not a public

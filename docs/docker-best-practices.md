@@ -31,7 +31,7 @@ outside Terraform ownership; current Terraform environments reuse that host.
 | Test before rollout | Twenty application tests locally and in CI/image; separate CI-secret check; deploy/check dev before choosing prod. Promotion is an operator decision, not an automatic mandatory gate enforced by the workflow. |
 | Health verification | Web/database endpoint and separate scheduler freshness endpoint, plus a fresh completed round after deployment. These are not complete functional tests of monitored external websites. |
 | Base/dependency maintenance | Review and update dependencies and base images. Automated image vulnerability scanning and digest-pinned base images remain follow-up work. |
-| Multi-stage builds | Useful when build tools/artifacts can be excluded from runtime. The current small Python application has a single-stage build; do not claim multi-stage experience from this project yet. |
+| Multi-stage builds | Useful when build tools/artifacts can be excluded from runtime. The current small Python application has a single-stage build; a multi-stage build is not used yet. |
 
 ## What can be demonstrated
 

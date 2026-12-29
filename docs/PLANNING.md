@@ -2,11 +2,11 @@
 
 Last updated: 2026-11-28
 
-Pulse is a small uptime-monitoring application used to learn DevOps through a working project. The aim is to build, operate, investigate and explain the system, and to share a public demonstration with interviewers and portfolio visitors.
+Pulse is a small uptime-monitoring application used to learn DevOps through a working project. The aim is to build, operate, investigate and document the system, and to share a public demonstration.
 
 This plan distinguishes completed work from preparation and future work. The completed-stage descriptions reconstruct the approach followed during the project; they are not a claim that this entire roadmap was written before implementation.
 
-For current configuration, file responsibilities and continuation instructions, read [CONTEXT.md](CONTEXT.md). Use [learning-notes.md](learning-notes.md) for the chronological learning record.
+For the current system design, read [architecture.md](architecture.md). Use [learning-notes.md](learning-notes.md) for the chronological learning record.
 
 ## Version 1 completion boundary
 
@@ -28,7 +28,7 @@ not unfinished acceptance criteria for this first version.
 - Verify changes with tests and CI, and learn to investigate failures.
 - Add infrastructure as code, an image registry and controlled deployment automation.
 - Learn when a managed container service is useful.
-- Keep the application small enough for Lihi to explain each component herself.
+- Keep the application small enough that every component stays easy to understand.
 
 This is a learning demo. High availability, enterprise authentication, arbitrary user-supplied URLs and a production service-level commitment are outside the current scope.
 
@@ -88,13 +88,13 @@ This makes the manual deployment steps understandable before converting them int
 
 Add Caddy as a third container and configure a hostname through an IP-based DNS service. Keep the application port bound to server loopback; public traffic enters through Caddy.
 
-Enable form-token validation and a shared 30-second per-target cooldown for manual checks. The scheduler remains independent of this cooldown. Three tests were added, bringing the total to ten. Public page loading, a successful manual check and cooldown rejection were confirmed by the user.
+Enable form-token validation and a shared 30-second per-target cooldown for manual checks. The scheduler remains independent of this cooldown. Three tests were added, bringing the total to ten. Public page loading, a successful manual check and cooldown rejection were confirmed.
 
 ## Next stages
 
 ### 7. Introduce Terraform safely
 
-Terraform 1.17.2 is installed and initialized on the Mac with AWS provider 6.74.0. The user validated and applied the ECR repository, GitHub OIDC provider and publishing IAM role/policy in the personal account. A follow-up plan confirmed no changes after ECR creation. State was subsequently migrated to private versioned S3 storage with native locking; it remains excluded from Git. The existing EC2 server remains unmanaged by Terraform.
+Terraform 1.17.2 is installed and initialized on the Mac with AWS provider 6.74.0. The ECR repository, GitHub OIDC provider and publishing IAM role/policy were validated and applied in the personal account. A follow-up plan confirmed no changes after ECR creation. State was subsequently migrated to private versioned S3 storage with native locking; it remains excluded from Git. The existing EC2 server remains unmanaged by Terraform.
 
 Next actions:
 
@@ -112,7 +112,7 @@ Completion: configuration validates, a reviewed plan matches the intended scope,
 
 Create a private image repository through Terraform. Define image tagging, repository permissions and an image-retention policy. Publish a tested image from CI and verify that the EC2 host can pull it.
 
-Current progress: the private repository exists with immutable tags and deletion protection in Terraform. GitHub's publishing role is restricted to this repository's immutable OIDC identity on main, with ECR image permissions scoped to the project repository. The workflow now prepares an explicit linux/amd64 build, tests it and publishes it under the commit SHA. The user confirmed green CI, an image in ECR, pull-only EC2 role authentication, ten tests passing from the pulled image, and manual deployment of that image to web and scheduler. Public health returned 200 and scheduler logs showed completed rounds. Registry retention remains future work; deployment automation is not implemented.
+Current progress: the private repository exists with immutable tags and deletion protection in Terraform. GitHub's publishing role is restricted to this repository's immutable OIDC identity on main, with ECR image permissions scoped to the project repository. The workflow now prepares an explicit linux/amd64 build, tests it and publishes it under the commit SHA. Verified: green CI, an image in ECR, pull-only EC2 role authentication, ten tests passing from the pulled image, and manual deployment of that image to web and scheduler. Public health returned 200 and scheduler logs showed completed rounds. Registry retention remains future work; deployment automation is not implemented.
 
 Use commit-based tags or image digests so deployment identifies a specific version. Plan for the Mac's ARM architecture and the server's x86 architecture: the deployment image must support the server.
 
@@ -120,7 +120,7 @@ Completion: a tested image is present in ECR and the server can retrieve the exa
 
 ### 9. Build controlled CD
 
-SSM prerequisite completed on 2026-11-28: Terraform attached the managed SSM core policy to the EC2 role; the user confirmed Online status and a successful remote whoami returning root. The separate GitHub deployment role and bounded SSM document were applied. A manual SSM invocation verified the existing image and a fresh scheduled round. The manual GitHub workflow subsequently deployed cda4c66 successfully and returned to compatible version b13144f. Both runs passed web and scheduler verification; this did not test a database schema rollback.
+SSM prerequisite completed on 2026-11-28: Terraform attached the managed SSM core policy to the EC2 role; Online status and a successful remote whoami returning root were confirmed. The separate GitHub deployment role and bounded SSM document were applied. A manual SSM invocation verified the existing image and a fresh scheduled round. The manual GitHub workflow subsequently deployed cda4c66 successfully and returned to compatible version b13144f. Both runs passed web and scheduler verification; this did not test a database schema rollback.
 
 Proposed approach: GitHub authenticates to AWS through OIDC and receives temporary permissions. Systems Manager sends a bounded deployment operation to the intended EC2 host. Keep the initial trigger manual; do not assume GitHub environment approval features are available for the repository's plan and visibility.
 
@@ -132,13 +132,13 @@ Completion: a controlled run deploys the requested tested version, reports its c
 
 ### 10. Learn ECS and decide whether to migrate (deferred)
 
-The user chose to continue CD on the current EC2/Compose stack first. Revisit this stage later.
+CD continues on the current EC2/Compose stack first. Revisit this stage later.
 
 Explain clusters, task definitions, tasks and services, and compare EC2-backed capacity with Fargate. Relate each concept to the Compose setup already understood.
 
 A migration needs a storage design: the two current services share one host-local SQLite file. Do not assume this volume can simply be shared across independent ECS tasks. Evaluate an external database or another explicitly supported storage arrangement, networking, ingress, permissions and cost before implementation.
 
-Completion: Lihi can explain the tradeoffs. An actual migration is a separate decision, not a prerequisite for completing the EC2-based project.
+Completion: the tradeoffs are documented. An actual migration is a separate decision, not a prerequisite for completing the EC2-based project.
 
 ## Operational improvements to consider
 

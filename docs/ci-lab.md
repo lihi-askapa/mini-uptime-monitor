@@ -56,7 +56,7 @@ docker run --rm mini-uptime-monitor:ci python -m unittest discover -s tests -v
 
 בתחילה הרצנו בדיקות בתוך קונטיינר שלא הכיל את תיקיית `tests`.
 הוספנו הוראת COPY ב־Dockerfile והסרנו את התיקייה מ־`.dockerignore`.
-לאחר בניית Image והחלפת הקונטיינר, המשתמשת הריצה את חמש הבדיקות וכולן עברו.
+לאחר בניית Image והחלפת הקונטיינר, הורצו חמש הבדיקות וכולן עברו.
 הודעת Database health check failed צפויה בבדיקה שמדמה תקלה במסד, כאשר הבדיקה עצמה מסתיימת ב־ok.
 
 ## מקור

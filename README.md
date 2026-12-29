@@ -1,6 +1,6 @@
 # Pulse — Mini Uptime Monitor
 
-A small DevOps learning project by **Lihi Askapa**: build it, explain it, break it, investigate it.
+A small DevOps learning project by **Lihi Askapa**: build it, run it, break it, investigate it.
 
 **[Open the live demo](https://pulse-13-60-191-46.sslip.io/)** — hosted on AWS EC2
 with Docker Compose and Caddy HTTPS. Checks are limited to three configured sites;
@@ -19,8 +19,7 @@ hostname may change after a server stop/start.
 - [Project plan](docs/PLANNING.md): completed stages, upcoming work and completion criteria.
 - [Terraform state](docs/terraform-state.md): private versioned S3 storage, locking and recovery.
 - [Environments and secrets](docs/environments-and-secrets.md): separate dev/prod state, pre-release testing, AWS runtime keys and GitHub CI secret.
-- [Docker practices and IaC](docs/docker-best-practices.md): concepts, implemented practices, limitations and interview evidence.
-- [Project context](docs/CONTEXT.md): architecture, environments, file responsibilities and where to resume.
+- [Docker practices and IaC](docs/docker-best-practices.md): concepts, implemented practices, limitations and what can be demonstrated.
 - [Learning notes](docs/learning-notes.md): the chronological record of exercises and troubleshooting.
 
 ## Stage 1: local application
@@ -145,8 +144,8 @@ local-only port publishing and resource limits. Do not expose the development se
 The current managed public configuration is rendered from the shared Terraform
 environment module into `compose.environment.yaml`, using `Caddyfile` for HTTPS.
 It retains session form tokens and a shared 30-second per-target manual check
-cooldown. The earlier `compose.public.yaml` remains for local/legacy use. Twenty application tests pass in CI and its image; managed session keys are verified on EC2. The user verified the public
-HTTPS page, a successful manual check and rejection of a repeated check.
+cooldown. The earlier `compose.public.yaml` remains for local/legacy use. Twenty application tests pass in CI and its image; managed session keys are verified on EC2. The public
+HTTPS page, a successful manual check and rejection of a repeated check were verified.
 See [the public demo guide in Hebrew](docs/public-demo.md). This is a small demo,
 without DDoS protection, automatic history retention or general-purpose URL input.
 
@@ -199,7 +198,7 @@ Future iterations:
 The scheduled-backup service was verified with an immediate execution; that does
 not by itself establish that a future calendar-triggered run has fired.
 
-See [learning notes](docs/learning-notes.md). Only completed stages should be described as hands-on experience in an interview.
+See [learning notes](docs/learning-notes.md) for the chronological record of each stage.
 
 ## Backup and restore
 
